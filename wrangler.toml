@@ -1,0 +1,11 @@
+name = "webhook-idempotency-demo"
+main = "src/worker.ts"
+compatibility_date = "2025-06-01"
+workers_dev = false
+preview_urls = false
+
+# Local D1 only. This placeholder is not a provisioned remote database.
+[[d1_databases]]
+binding = "DB"
+database_name = "webhook-demo"
+database_id = "00000000-0000-0000-0000-000000000000"

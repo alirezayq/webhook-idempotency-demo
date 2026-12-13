@@ -1,0 +1,22 @@
+{
+  "name": "webhook-idempotency-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Replay order deliveries against a naive CRM writer and an atomic one.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/idempotency.test.ts",
+    "demo": "node --experimental-strip-types src/demo-runner.ts",
+    "demo:before": "node --experimental-strip-types src/demo-runner.ts before",
+    "demo:after": "node --experimental-strip-types src/demo-runner.ts after",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.6",
+    "typescript": "5.9.3"
+  }
+}
