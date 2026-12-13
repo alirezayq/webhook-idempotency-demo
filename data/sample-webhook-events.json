@@ -1,0 +1,26 @@
+[
+  {
+    "source": "acme_demo",
+    "order_id": "ord_1001",
+    "delivery_id": "del_001",
+    "customer_email": "buyer@example.com",
+    "amount_cents": 4900,
+    "currency": "USD"
+  },
+  {
+    "source": "acme_demo",
+    "order_id": "ord_1001",
+    "delivery_id": "del_002",
+    "customer_email": "buyer@example.com",
+    "amount_cents": 4900,
+    "currency": "USD"
+  },
+  {
+    "source": "acme_demo",
+    "order_id": "ord_1002",
+    "delivery_id": "del_003",
+    "customer_email": "buyer@example.com",
+    "amount_cents": 4900,
+    "currency": "USD"
+  }
+]
