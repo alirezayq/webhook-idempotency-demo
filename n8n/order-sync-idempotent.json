@@ -1,0 +1,109 @@
+{
+  "name": "Order sync | One CRM row per source and order ID",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "demo-order-sync",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d97d2dbd-a129-495d-a19b-86d514da94ed",
+      "name": "Receive normalized order",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "56cf8cf3-64bd-4e2f-8467-82d5c2001c85",
+      "notes": "Use the Test URL with synthetic JSON only. This local demo does not authenticate provider webhooks.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/orders",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { source: $json.body?.source, order_id: $json.body?.order_id, delivery_id: $json.body?.delivery_id, customer_email: $json.body?.customer_email, amount_cents: $json.body?.amount_cents, currency: $json.body?.currency } }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "0e9103f1-9f4f-453a-982f-8542214b9f57",
+      "name": "Create CRM row once by source and order_id",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        360,
+        0
+      ],
+      "notes": "Point this at the local Worker. D1 enforces uniqueness during the insert. Return the full HTTP response, including failures, so the last node can forward the status.",
+      "notesInFlow": true,
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.statusCode === 200 && ['created', 'duplicate_ignored'].includes($json.body?.status) && typeof $json.body?.recordId === 'string' && $json.body.recordId.length > 0 ? { status: $json.body.status, recordId: $json.body.recordId } : ($json.statusCode >= 400 && $json.statusCode <= 599 ? ($json.body || { status: 'upstream_error' }) : { status: 'invalid_upstream_response' }) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode === 200 && ['created', 'duplicate_ignored'].includes($json.body?.status) && typeof $json.body?.recordId === 'string' && $json.body.recordId.length > 0 ? 200 : ($json.statusCode >= 400 && $json.statusCode <= 599 ? $json.statusCode : 502) }}"
+        }
+      },
+      "id": "c0a2e938-7075-4f39-aad5-45fa4099d96c",
+      "name": "Return original record ID or error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        720,
+        0
+      ],
+      "notes": "Acknowledge only created or duplicate_ignored with a record ID. Propagate 4xx and 5xx; unexpected success formats are not acknowledgements.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Receive normalized order": {
+      "main": [
+        [
+          {
+            "node": "Create CRM row once by source and order_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create CRM row once by source and order_id": {
+      "main": [
+        [
+          {
+            "node": "Return original record ID or error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
