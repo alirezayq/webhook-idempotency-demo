@@ -4,6 +4,8 @@ A store sends order A, retries after a timeout, then sends order B from the same
 
 For teams connecting Shopify, Stripe or Gumroad to a CRM through n8n, Make or Cloudflare Workers. **All data is synthetic.** The input is a normalized order, not a provider-specific webhook.
 
+![Before vs After Webhook Idempotency Demo](assets/demo.gif)
+
 ## Quickstart
 
 From the repository root with **Node.js 22.13.0+** and npm. No install, credentials or external database required. Node runs TypeScript directly; the tests use built-in `node:sqlite`.
